@@ -1,0 +1,248 @@
+<div class="dashboard-container">
+  <h1>Project Management Dashboard</h1>
+
+  <mat-grid-list cols="4" rowHeight="250px" gutterSize="20px">
+    <!-- Project Overview Card -->
+    <mat-grid-tile [colspan]="2">
+      <mat-card class="dashboard-card">
+        <mat-card-header>
+          <mat-card-title>Project Overview</mat-card-title>
+        </mat-card-header>
+        @if(projectSummary$ | async; as summary) {
+        <mat-card-content>
+          <div class="stat-grid">
+            <div class="stat-item">
+              <mat-icon>work</mat-icon>
+              <div class="stat-details">
+                <span class="stat-title">Total Projects</span>
+                <span class="stat-value">{{ summary.totalProjects }}</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <mat-icon>trending_up</mat-icon>
+              <div class="stat-details">
+                <span class="stat-title">Active Projects</span>
+                <span class="stat-value">{{ summary.activeProjects }}</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <mat-icon>check_circle</mat-icon>
+              <div class="stat-details">
+                <span class="stat-title">Completed Projects</span>
+                <span class="stat-value">{{ summary.completedProjects }}</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <mat-icon>assignment</mat-icon>
+              <div class="stat-details">
+                <span class="stat-title">Pending Tasks</span>
+                <span class="stat-value">{{ summary.pendingTasks }}</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+        }
+      </mat-card>
+    </mat-grid-tile>
+
+    <!-- Project Risks Card -->
+    <mat-grid-tile>
+      <mat-card class="dashboard-card">
+        <mat-card-header>
+          <mat-card-title>Project Risks</mat-card-title>
+        </mat-card-header>
+        @if(projectRisks$ | async; as risks) {
+
+        <mat-card-content>
+          <cdk-virtual-scroll-viewport itemSize="60" class="risk-list-viewport">
+            @for (risk of risks; track $index) {
+            <div
+              class="risk-item"
+              [ngClass]="getRiskSeverityClass(risk.severity)"
+            >
+              <mat-icon>warning</mat-icon>
+              <div class="risk-details">
+                @if (risk.title) {
+                <span class="risk-title">{{ risk.title }}</span>
+                } @if (risk.description) {
+                <span class="risk-description">{{ risk.description }}</span>
+                }
+              </div>
+            </div>
+            }
+          </cdk-virtual-scroll-viewport>
+        </mat-card-content>
+        }
+      </mat-card>
+    </mat-grid-tile>
+
+    <!-- Team Performance Card -->
+    <mat-grid-tile>
+      <mat-card class="dashboard-card">
+        <mat-card-header>
+          <mat-card-title>Team Performance</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if(teamPerformance$ | async; as teams) { @for(team of teams; track
+          $index) {
+          <div class="team-performance">
+            <div class="team-header">
+              <strong>{{ team.teamName }}</strong>
+              <span>{{ team.completionRate }}%</span>
+            </div>
+            <mat-progress-bar
+              mode="determinate"
+              [value]="team.completionRate"
+              [color]="getProgressBarColor(team.completionRate)"
+            >
+            </mat-progress-bar>
+            <small>
+              {{ team.tasksCompleted }} / {{ team.tasksTotal }} Tasks
+            </small>
+          </div>
+          } }
+        </mat-card-content>
+      </mat-card>
+    </mat-grid-tile>
+
+    <!-- Quick Actions Card -->
+    <mat-grid-tile [colspan]="4">
+      <mat-card class="dashboard-card">
+        <mat-card-header>
+          <mat-card-title>Quick Actions</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="quick-actions">
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="openNewProjectDialog()"
+            >
+              <mat-icon>add</mat-icon> New Project
+            </button>
+            <button mat-raised-button color="accent" (click)="createNewTask()">
+              <mat-icon>assignment</mat-icon> Create Task
+            </button>
+            <button mat-raised-button color="warn" (click)="escalateIssue()">
+              <mat-icon>report_problem</mat-icon> Escalate Issue
+            </button>
+            <button
+              mat-raised-button
+              color="secondary"
+              (click)="generateReport()"
+            >
+              <mat-icon>description</mat-icon> Generate Report
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </mat-grid-tile>
+  </mat-grid-list>
+
+	<mat-grid-list cols="3" rowHeight="250px" gutterSize="20px" style="margin-top: 10px;">
+
+	<mat-grid-tile>
+    <mat-card class="dashboard-card">
+      <mat-card-header>
+        <mat-card-title>Recent Project Activities</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if(recentActivities$ | async; as activities) {
+        <cdk-virtual-scroll-viewport itemSize="50" class="activity-timeline">
+          @for (activity of activities; track $index) {
+          <div class="activity-item">
+            <mat-icon [ngClass]="getActivityIconClass(activity.type)">
+              {{ getActivityIcon(activity.type) }}
+            </mat-icon>
+            <div class="activity-details">
+              <span class="activity-description">{{ activity.description }}</span>
+              <small class="activity-timestamp">{{ activity.timestamp | date:'short' }}</small>
+            </div>
+          </div>
+          }
+        </cdk-virtual-scroll-viewport>
+        }
+      </mat-card-content>
+    </mat-card>
+  </mat-grid-tile>
+
+  <!-- Resource Allocation Card -->
+  <mat-grid-tile>
+    <mat-card class="dashboard-card">
+      <mat-card-header>
+        <mat-card-title>Resource Allocation</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if(resourceAllocation$ | async; as resources) {
+        <div class="resource-allocation">
+          @for (resource of resources; track $index) {
+          <div class="resource-item">
+            <div class="resource-header">
+              <strong>{{ resource.name }}</strong>
+              <span>{{ resource.allocatedPercentage }}%</span>
+            </div>
+            <mat-progress-bar
+              mode="determinate"
+              [value]="resource.allocatedPercentage"
+              [color]="getResourceAllocationColor(resource.allocatedPercentage)"
+            >
+            </mat-progress-bar>
+            <small>
+              {{ resource.currentProjects }} Active Projects
+            </small>
+          </div>
+          }
+        </div>
+        }
+      </mat-card-content>
+    </mat-card>
+  </mat-grid-tile>
+
+  <!-- Budget Tracking Card -->
+  <mat-grid-tile>
+    <mat-card class="dashboard-card">
+      <mat-card-header>
+        <mat-card-title>Budget Overview</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if(budgetTracking$ | async; as budget) {
+        <div class="budget-tracking">
+          <div class="budget-summary">
+            <div class="budget-item">
+              <mat-icon>monetization_on</mat-icon>
+              <div class="budget-details">
+                <span class="budget-title">Total Budget</span>
+                <span class="budget-value">{{ budget.totalBudget | currency }}</span>
+              </div>
+            </div>
+            <div class="budget-item">
+              <mat-icon>account_balance_wallet</mat-icon>
+              <div class="budget-details">
+                <span class="budget-title">Spent</span>
+                <span class="budget-value">{{ budget.spent | currency }}</span>
+              </div>
+            </div>
+            <div class="budget-item">
+              <mat-icon [ngClass]="getBudgetRemainingClass(budget)">
+                {{ getBudgetRemainingIcon(budget) }}
+              </mat-icon>
+              <div class="budget-details">
+                <span class="budget-title">Remaining</span>
+                <span class="budget-value">{{ budget.remaining | currency }}</span>
+              </div>
+            </div>
+          </div>
+          <mat-progress-bar
+            mode="determinate"
+            [value]="(budget.spent / budget.totalBudget) * 100"
+            [color]="getBudgetProgressColor(budget)"
+          >
+          </mat-progress-bar>
+          <small>{{ calculateBudgetPercentage(budget) }}% of budget utilized</small>
+        </div>
+        }
+      </mat-card-content>
+    </mat-card>
+  </mat-grid-tile>
+</mat-grid-list>
+</div>

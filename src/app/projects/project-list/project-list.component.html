@@ -1,0 +1,38 @@
+<button mat-fab color="primary" class="add-fab" (click)="openAddProjectDialog()">
+  <mat-icon>add</mat-icon>
+</button>
+
+@if(loading$ | async) {
+	<div class="loading-container">
+		<mat-spinner></mat-spinner>
+	</div>
+} @else {
+	<div class="project-grid">
+		<div class="project-container">
+		@for(project of (projects$ | async); track project) {
+		<mat-card class="project-card" [routerLink]="['/projects', project._id]">
+			<mat-card-header>
+				<mat-card-title>{{ project.name }}</mat-card-title>
+				<mat-card-subtitle>{{ project.deadline | date }}</mat-card-subtitle>
+			</mat-card-header>
+			<mat-card-content>
+				<p>{{ project.description }}</p>
+				<mat-chip-listbox>
+					@for(tag of project.tags; track tag) {
+					<mat-chip-option selectable="false" selected class="mat-primary">{{ tag }}</mat-chip-option>
+					}
+				</mat-chip-listbox>
+			</mat-card-content>
+			<mat-card-actions>
+				<button mat-button color="primary" (click)="editProject(project)">
+					Edit
+				</button>
+				<button mat-button color="warn" (click)="deleteProject(project._id)">
+					Delete
+				</button>
+			</mat-card-actions>
+		</mat-card>
+		}
+	</div>
+	</div>
+}

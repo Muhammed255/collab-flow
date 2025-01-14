@@ -1,0 +1,31 @@
+.task-card {
+  margin: 16px;
+  padding: 16px;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+
+  mat-card-header {
+    background: #f5f5f5;
+    border-bottom: 1px solid #ddd;
+  }
+
+	mat-chip {
+		border: 1px solid transparent;
+
+		&[color="primary"] {
+			border-color: blue;
+		}
+
+		&[color="accent"] {
+			border-color: pink;
+		}
+
+		&[color="warn"] {
+			border-color: red;
+		}
+	}
+
+
+  mat-card-actions {
+    justify-content: flex-end;
+  }
+}

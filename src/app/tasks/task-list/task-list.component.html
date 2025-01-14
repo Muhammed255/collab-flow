@@ -1,0 +1,7 @@
+<button mat-raised-button color="primary" (click)="openAddTaskDialog()">
+  Add Task
+</button>
+
+@for(task of (tasks$ | async); track task) {
+<app-task-display [task]="task"></app-task-display>
+}

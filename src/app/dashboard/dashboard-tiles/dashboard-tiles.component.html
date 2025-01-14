@@ -1,0 +1,16 @@
+<div fxLayout="row" fxLayoutAlign="space-around center" fxLayoutGap="16px">
+	<mat-card class="overview-card">
+		<mat-card-title>Total Projects</mat-card-title>
+		<mat-card-content>{{ totalProjects$ | async }}</mat-card-content>
+	</mat-card>
+
+	<mat-card class="overview-card">
+		<mat-card-title>Total Tasks</mat-card-title>
+		<mat-card-content>{{ totalTasks$ | async }}</mat-card-content>
+	</mat-card>
+
+	<mat-card class="overview-card">
+		<mat-card-title>Tasks Completed</mat-card-title>
+		<mat-card-content>{{ completedTasks$ | async }}</mat-card-content>
+	</mat-card>
+</div>
