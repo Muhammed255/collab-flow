@@ -95,10 +95,10 @@ export class DashboardComponent implements OnInit {
       (state) => state.dashboard.activities
     );
     this.resourceAllocation$ = this.store.select(
-      (state) => state.dashboard.resources
+      (state) => state.dashboard.resourceAllocations
     );
     this.budgetTracking$ = this.store.select(
-      (state) => state.dashboard.budget!
+      (state) => state.dashboard.budgetOverview!
     );
   }
 

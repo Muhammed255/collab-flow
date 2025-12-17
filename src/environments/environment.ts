@@ -3,8 +3,8 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-  production: true,
-  backendUrl: "http://localhost:3000/api/"
+  production: false,
+  backendUrl: "http://localhost:3000/task-management/api/v1/"
 };
 // https://developers-articles-backend.herokuapp.com/api
 /*

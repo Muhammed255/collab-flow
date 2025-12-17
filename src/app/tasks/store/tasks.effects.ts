@@ -1,16 +1,21 @@
 import { Task } from './../task.model';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, map, mergeMap, of } from 'rxjs';
+import { catchError, exhaustMap, map, mergeMap, of, tap } from 'rxjs';
 import { loadTasks, loadTasksSuccess } from './tasks.actions';
 import { environment } from '../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 
 import * as TaskActions from './tasks.actions';
 import { ApiResponse } from '../../shared/api-response.interface';
+import { SnackbarService } from '../../services/snackbar.service';
 
 @Injectable()
 export class TaskEffects {
+  private actions$ = inject(Actions);
+  private http = inject(HttpClient);
+  private snackbar = inject(SnackbarService);
+
   private apiUrl = environment.backendUrl + 'tasks/';
 
   loadTasks$ = createEffect(() =>
@@ -18,11 +23,11 @@ export class TaskEffects {
       ofType(loadTasks),
       mergeMap(() =>
         this.http
-          .get<{ message: string; result: Task[] }>(
-            this.apiUrl + 'get-all-tasks'
+          .get<ApiResponse<Task[]>>(
+            this.apiUrl + 'list'
           )
           .pipe(
-            map((res) => TaskActions.loadTasksSuccess({ tasks: res.result })),
+            map((res) => TaskActions.loadTasksSuccess({ tasks: res.data })),
             catchError((error) => of(TaskActions.loadTasksFailure({ error })))
           )
       )
@@ -34,8 +39,8 @@ export class TaskEffects {
       ofType(TaskActions.addTask),
       mergeMap(({ task }) =>
         this.http
-          .post<{ message: string; result: Task }>(
-            this.apiUrl + 'create-task',
+          .post<ApiResponse<Task>>(
+            this.apiUrl + 'create',
             {
               title: task.title,
               description: task.description,
@@ -47,10 +52,11 @@ export class TaskEffects {
             }
           )
           .pipe(
+            tap(() => this.snackbar.showSuccess('Task created successfully!')),
             map((res) => {
               // First, add the task success action
               const addSuccessAction = TaskActions.addTaskSuccess({
-                task: res.result,
+                task: res.data,
               });
 
               // Then, reload tasks for the project
@@ -61,7 +67,12 @@ export class TaskEffects {
               return [addSuccessAction, reloadTasksAction];
             }),
             mergeMap((actions) => actions),
-            catchError((error) => of(TaskActions.addTaskFailure({ error })))
+            catchError((error) => {
+              const errorMessage =
+                error.error?.message || 'Failed to create task.';
+              this.snackbar.showError(errorMessage);
+              return of(TaskActions.addTaskFailure({ error: errorMessage }));
+            })
           )
       )
     )
@@ -72,8 +83,8 @@ export class TaskEffects {
       ofType(TaskActions.updateTask),
       mergeMap(({ task }) =>
         this.http
-          .put<{ message: string; result: Task }>(
-            this.apiUrl + 'update-task/' + task._id,
+          .put<ApiResponse<Task>>(
+            this.apiUrl + 'update/' + task._id,
             {
               title: task.title,
               description: task.description,
@@ -85,10 +96,11 @@ export class TaskEffects {
             }
           )
           .pipe(
+            tap(() => this.snackbar.showSuccess('Task updated successfully!')),
             map((resData) => {
               // First, update the task
               const updateSuccessAction = TaskActions.updateTaskSuccess({
-                task: resData.result,
+                task: resData.data,
               });
 
               // Then, reload tasks for the project
@@ -99,7 +111,12 @@ export class TaskEffects {
               return [updateSuccessAction, reloadTasksAction];
             }),
             mergeMap((actions) => actions),
-            catchError((error) => of(TaskActions.updateTaskFailure({ error })))
+            catchError((error) => {
+              const errorMessage =
+                error.error?.message || 'Failed to update task.';
+              this.snackbar.showError(errorMessage);
+              return of(TaskActions.updateTaskFailure({ error: errorMessage }));
+            })
           )
       )
     )
@@ -110,8 +127,9 @@ export class TaskEffects {
       ofType(TaskActions.deleteTask),
       mergeMap(({ taskId, projectId }) =>
         this.http
-          .delete<{ message: string }>(this.apiUrl + 'delete-task/' + taskId)
+          .delete<ApiResponse<{ message: string }>>(this.apiUrl + 'delete/' + taskId)
           .pipe(
+            tap(() => this.snackbar.showSuccess('Task deleted successfully!')),
             map(() => {
               const deleteSuccessAction = TaskActions.deleteTaskSuccess({
                 taskId,
@@ -125,7 +143,12 @@ export class TaskEffects {
               return [deleteSuccessAction, reloadTasksAction];
             }),
             mergeMap((actions) => actions),
-            catchError((error) => of(TaskActions.deleteTaskFailure({ error })))
+            catchError((error) => {
+              const errorMessage =
+                error.error?.message || 'Failed to delete task.';
+              this.snackbar.showError(errorMessage);
+              return of(TaskActions.deleteTaskFailure({ error: errorMessage }));
+            })
           )
       )
     )
@@ -137,11 +160,11 @@ export class TaskEffects {
       exhaustMap(({ projectId }) =>
         this.http
           .get<ApiResponse<Task[]>>(
-            this.apiUrl + 'get-tasks-with-project/' + projectId
+            this.apiUrl + 'project/' + projectId
           )
           .pipe(
-            map(({ result }) =>
-              TaskActions.loadTasksByProjectSuccess({ tasks: result })
+            map(({ data }) =>
+              TaskActions.loadTasksByProjectSuccess({ tasks: data })
             ),
             catchError((error) =>
               of(TaskActions.loadTasksByProjectFailure({ error }))
@@ -150,6 +173,4 @@ export class TaskEffects {
       )
     )
   );
-
-  constructor(private actions$: Actions, private http: HttpClient) {}
 }

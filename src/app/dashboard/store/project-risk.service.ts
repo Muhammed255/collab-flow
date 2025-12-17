@@ -8,19 +8,19 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root',
 })
 export class ProjectRiskService {
-  private apiUrl = environment.backendUrl + 'project-risks/';
+  private apiUrl = environment.backendUrl + 'risk/';
 
   constructor(private http: HttpClient) {}
 
   getProjectRisksByProjectId(projectId: string): Observable<ProjectRisk[]> {
-    return this.http.get<ProjectRisk[]>(this.apiUrl + projectId);
+    return this.http.get<ProjectRisk[]>(this.apiUrl + 'assessment/list/project/' + projectId);
   }
 
   createProjectRisk(risk: ProjectRisk): Observable<ProjectRisk> {
-    return this.http.post<ProjectRisk>(this.apiUrl, risk);
+    return this.http.post<ProjectRisk>(this.apiUrl + 'assessment/create', risk);
   }
 
 	getProjectRisks(): Observable<ProjectRisk[]> {
-    return this.http.get<ProjectRisk[]>(this.apiUrl);
+    return this.http.get<ProjectRisk[]>(environment.backendUrl + 'dashboard/project-risks');
   }
 }

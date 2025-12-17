@@ -9,6 +9,7 @@ import {
   TeamPerformance,
 } from '../dashboard.model';
 import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../../shared/api-response.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -18,23 +19,23 @@ export class DashboardService {
 
   constructor(private http: HttpClient) {}
 
-  getProjectSummary(): Observable<ProjectSummary> {
-    return this.http.get<ProjectSummary>(this.apiUrl + 'project-summary');
+  getProjectSummary(): Observable<ApiResponse<ProjectSummary>> {
+    return this.http.get<ApiResponse<ProjectSummary>>(this.apiUrl + 'project-summary');
   }
 
-  getTeamPerformance(): Observable<TeamPerformance[]> {
-    return this.http.get<TeamPerformance[]>(this.apiUrl + 'team-performance');
+  getTeamPerformance(): Observable<ApiResponse<TeamPerformance[]>> {
+    return this.http.get<ApiResponse<TeamPerformance[]>>(this.apiUrl + 'team-performance');
   }
 
-  getActivities(): Observable<Activity[]> {
-    return this.http.get<Activity[]>(this.apiUrl + 'activities');
+  getActivities(): Observable<ApiResponse<Activity[]>> {
+    return this.http.get<ApiResponse<Activity[]>>(this.apiUrl + 'activities');
   }
 
-  getResourceAllocations(): Observable<ResourceAllocation[]> {
-    return this.http.get<ResourceAllocation[]>(this.apiUrl + 'resources');
+  getResourceAllocations(): Observable<ApiResponse<ResourceAllocation[]>> {
+    return this.http.get<ApiResponse<ResourceAllocation[]>>(this.apiUrl + 'resources');
   }
 
-  getBudgetOverview(): Observable<BudgetOverview> {
-    return this.http.get<BudgetOverview>(this.apiUrl + 'budget');
+  getBudgetOverview(): Observable<ApiResponse<BudgetOverview>> {
+    return this.http.get<ApiResponse<BudgetOverview>>(this.apiUrl + 'budget');
   }
 }

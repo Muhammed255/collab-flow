@@ -18,6 +18,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TaskDisplayComponent } from '../../tasks/task-display/task-display.component';
 import { AddTaskComponent } from '../../tasks/add-task/add-task.component';
 import { MatDialog } from '@angular/material/dialog';
+import { ProjectStatus } from '../../core/enum/project-status';
 
 interface ProjectViewModel {
   project?: Project;
@@ -46,6 +47,8 @@ export class ProjectViewComponent implements OnInit {
   projectId!: string;
   project$!: Observable<Project | undefined>;
   tasks$!: Observable<Task[]>;
+
+  projectStatus = ProjectStatus;
 
   constructor(
     private route: ActivatedRoute,

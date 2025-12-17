@@ -35,7 +35,7 @@ export const projectReducer = createReducer(
   })),
   on(ProjectActions.editProjectSuccess, (state, { project }) =>
     adapter.updateOne(
-      { id: project._id, changes: project },
+      { id: project.id, changes: project },
       { ...state, loading: false }
     )
   ),
@@ -62,7 +62,7 @@ export const projectReducer = createReducer(
   })),
   on(ProjectActions.getProjectByIdSuccess, (state, { project }) => ({
     ...state,
-    entities: { ...state.entities, [project._id]: project },
+    entities: { ...state.entities, [project.id]: project },
     loading: false,
   })),
   on(ProjectActions.getProjectByIdFailure, (state, { error }) => ({
