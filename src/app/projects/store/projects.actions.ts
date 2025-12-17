@@ -62,3 +62,14 @@ export const getProjectByIdFailure = createAction(
   '[Projects/API] Get Project By Id Failure',
   props<{ error: any }>()
 );
+
+// Load Risky Projects (HIGH/CRITICAL risk level)
+export const loadRiskyProjects = createAction('[Projects/API] Load Risky Projects');
+export const loadRiskyProjectsSuccess = createAction(
+  '[Projects/API] Load Risky Projects Success',
+  props<{ projects: Project[] }>()
+);
+export const loadRiskyProjectsFailure = createAction(
+  '[Projects/API] Load Risky Projects Failure',
+  props<{ error: any }>()
+);

@@ -7,7 +7,7 @@ export interface ProjectState extends EntityState<Project> {
 }
 
 export const adapter: EntityAdapter<Project> = createEntityAdapter<Project>({
-  selectId: (project: Project) => project._id
+  selectId: (project: Project) => project.id
 });
 
 export const initialState: ProjectState = adapter.getInitialState({

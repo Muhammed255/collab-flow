@@ -1,0 +1,83 @@
+<div class="login-container">
+  <mat-card class="login-card">
+    <mat-card-header>
+      <div class="logo-container">
+        <mat-icon class="logo-icon">work</mat-icon>
+        <h1>Collab Flow</h1>
+      </div>
+      <p class="subtitle">Sign in to your account</p>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email or Username</mat-label>
+          <input
+            matInput
+            formControlName="usernameOrEmail"
+            type="text"
+            autocomplete="username"
+            placeholder="Enter your email or username"
+          />
+          <mat-icon matPrefix>person</mat-icon>
+          <mat-error *ngIf="loginForm.get('usernameOrEmail')?.hasError('required')">
+            Email or username is required
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            formControlName="password"
+            [type]="hidePassword ? 'password' : 'text'"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+          />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="'Toggle password visibility'"
+            [attr.aria-pressed]="!hidePassword"
+          >
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+            Password is required
+          </mat-error>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('minlength')">
+            Password must be at least 6 characters
+          </mat-error>
+        </mat-form-field>
+
+        <div class="error-container" *ngIf="error$ | async as error">
+          <mat-icon color="warn">error</mat-icon>
+          <span>{{ error }}</span>
+        </div>
+
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          class="full-width login-button"
+          [disabled]="(loading$ | async)"
+        >
+          <mat-spinner diameter="20" *ngIf="loading$ | async" class="button-spinner"></mat-spinner>
+          <span *ngIf="!(loading$ | async)">Sign In</span>
+        </button>
+      </form>
+
+      <div class="register-link">
+        <span>Don't have an account?</span>
+        <a routerLink="/register">Sign Up</a>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="footer">
+    <p>&copy; 2025 Collab Flow. All rights reserved.</p>
+  </div>
+</div>

@@ -10,8 +10,8 @@ const initialState: DashboardState = {
   projectRisksLoading: false,
   projectRisksError: null,
 	activities: [],
-  resources: [],
-  budget: null,
+  resourceAllocations: [],
+  budgetOverview: null,
   loading: false,
   error: null
 };

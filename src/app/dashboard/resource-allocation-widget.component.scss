@@ -1,0 +1,53 @@
+.resource-widget-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+mat-card-content {
+  padding-top: 8px;
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+.resource-item {
+  height: auto !important;
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch !important;
+
+  &:not(:last-child) {
+    border-bottom: 1px solid #eee;
+  }
+}
+
+.resource-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.resource-name {
+  font-weight: 500;
+}
+
+.allocation-percentage {
+  font-weight: 500;
+  color: #3f51b5;
+}
+
+.project-count {
+  font-size: 0.75rem;
+  color: #6c757d;
+  margin-top: 4px;
+  text-align: right;
+}
+
+.empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 220px;
+  color: #6c757d;
+}

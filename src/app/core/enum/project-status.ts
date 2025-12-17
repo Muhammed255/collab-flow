@@ -1,5 +1,10 @@
 export enum ProjectStatus {
-  ACTIVE = 'active',
-  COMPLETE = 'completed',
-  ON_HOLD = 'on-hold',
+  PLANNING = 'PLANNING',
+  IN_PROGRESS = 'IN_PROGRESS',
+  ON_HOLD = 'ON_HOLD',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED',
+  // Legacy support
+  ACTIVE = 'IN_PROGRESS',
+  COMPLETE = 'COMPLETED',
 }

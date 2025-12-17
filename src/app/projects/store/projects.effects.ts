@@ -1,17 +1,20 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { environment } from '../../../environments/environment';
 import * as ProjectActions from './projects.actions';
-import { catchError, exhaustMap, map, mergeMap, of } from 'rxjs';
+import { catchError, exhaustMap, map, mergeMap, of, tap } from 'rxjs';
 import { Project } from '../project.model';
-import {
-  ApiResponse,
-  ApiResponseMessage,
-} from '../../shared/api-response.interface';
+import { ApiResponse } from '../../shared/api-response.interface';
+import { SnackbarService } from '../../services/snackbar.service';
 
 @Injectable()
 export class ProjectsEffects {
+
+  private actions$ = inject(Actions);
+  private http = inject(HttpClient);
+  private snackbar = inject(SnackbarService);
+  
   private apiUrl = environment.backendUrl + 'projects/';
 
   loadProjects$ = createEffect(() =>
@@ -19,10 +22,10 @@ export class ProjectsEffects {
       ofType(ProjectActions.loadProjects),
       mergeMap(() =>
         this.http
-          .get<ApiResponse<Project[]>>(this.apiUrl + 'get-all-projects')
+          .get<ApiResponse<Project[]>>(this.apiUrl + 'list')
           .pipe(
-            map(({ result }) =>
-              ProjectActions.loadProjectsSuccess({ projects: result })
+            map(({ data }) =>
+              ProjectActions.loadProjectsSuccess({ projects: data })
             ),
             catchError((error) =>
               of(ProjectActions.loadProjectsFailure({ error }))
@@ -37,7 +40,7 @@ export class ProjectsEffects {
       ofType(ProjectActions.addProject),
       exhaustMap(({ project }) =>
         this.http
-          .post<ApiResponse<Project>>(this.apiUrl + 'create-project', {
+          .post<ApiResponse<Project>>(this.apiUrl + 'create', {
             name: project.name,
             description: project.description,
             deadline: project.deadline,
@@ -45,16 +48,19 @@ export class ProjectsEffects {
             members: project.members,
           })
           .pipe(
-            map(({ result }) =>
-              ProjectActions.addProjectSuccess({ project: result })
-            ),
-            catchError((error) =>
-              of(ProjectActions.addProjectFailure({ error }))
+            tap(() => this.snackbar.showSuccess('Project created successfully!')),
+            map(({ data }) => ProjectActions.addProjectSuccess({ project: data })),
+            catchError((error) => {
+              const errorMessage = error.error?.message || 'Failed to create project.';
+              this.snackbar.showError(errorMessage);
+              return of(
+                ProjectActions.addProjectFailure({ error: errorMessage })
+              );
+            })
             )
           )
       )
-    )
-  );
+    );
 
   updateProject$ = createEffect(() =>
     this.actions$.pipe(
@@ -62,7 +68,7 @@ export class ProjectsEffects {
       exhaustMap(({ project }) =>
         this.http
           .put<ApiResponse<Project>>(
-            this.apiUrl + 'update-project/' + project._id,
+            this.apiUrl + 'update/' + project._id,
             {
               name: project.name,
               description: project.description,
@@ -72,30 +78,38 @@ export class ProjectsEffects {
             }
           )
           .pipe(
-            map((response) =>
-              ProjectActions.editProjectSuccess({ project: response.result })
-            ),
-            catchError((error) =>
-              of(ProjectActions.editProjectFailure({ error }))
+            tap(() => this.snackbar.showSuccess('Project updated successfully!')),
+            map((response) => ProjectActions.editProjectSuccess({ project: response.data })),
+            catchError((error) => {
+              const errorMessage = error.error?.message || 'Failed to update project.';
+              this.snackbar.showError(errorMessage);
+              return of(
+                ProjectActions.editProjectFailure({ error: errorMessage })
+              );
+            })
             )
           )
       )
-    )
-  );
+    );
 
   deleteProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectActions.deleteProject),
       exhaustMap(({ projectId }) =>
         this.http
-          .delete<ApiResponseMessage>(
-            this.apiUrl + 'delete-project/' + projectId
+          .delete<ApiResponse<{ message: string }>>(
+            this.apiUrl + 'delete/' + projectId
           )
           .pipe(
+            tap(() => this.snackbar.showSuccess('Project deleted successfully!')),
             map(() => ProjectActions.deleteProjectSuccess({ projectId })),
-            catchError((error) =>
-              of(ProjectActions.deleteProjectFailure({ error }))
-            )
+            catchError((error) => {
+              const errorMessage = error.error?.message || 'Failed to delete project.';
+              this.snackbar.showError(errorMessage);
+              return of(
+                ProjectActions.deleteProjectFailure({ error: errorMessage })
+              );
+            })
           )
       )
     )
@@ -105,9 +119,9 @@ export class ProjectsEffects {
     this.actions$.pipe(
       ofType(ProjectActions.getProjectById),
       exhaustMap(({ projectId }) =>
-        this.http.get<ApiResponse<Project>>(this.apiUrl + "get-project/" + projectId).pipe(
-          map(({ result }) =>
-            ProjectActions.getProjectByIdSuccess({ project: result })
+        this.http.get<ApiResponse<Project>>(this.apiUrl + "detail/" + projectId).pipe(
+          map(({ data }) =>
+            ProjectActions.getProjectByIdSuccess({ project: data })
           ),
           catchError((error) =>
             of(ProjectActions.getProjectByIdFailure({ error }))
@@ -117,5 +131,23 @@ export class ProjectsEffects {
     )
   );
 
-  constructor(private actions$: Actions, private http: HttpClient) {}
+  // Load risky projects (HIGH/CRITICAL risk level)
+  loadRiskyProjects$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.loadRiskyProjects),
+      mergeMap(() =>
+        this.http
+          .get<ApiResponse<Project[]>>(this.apiUrl + 'risky')
+          .pipe(
+            map(({ data }) =>
+              ProjectActions.loadRiskyProjectsSuccess({ projects: data })
+            ),
+            catchError((error) =>
+              of(ProjectActions.loadRiskyProjectsFailure({ error }))
+            )
+          )
+      )
+    )
+  );
+
 }

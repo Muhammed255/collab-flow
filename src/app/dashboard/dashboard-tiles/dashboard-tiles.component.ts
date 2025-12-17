@@ -69,17 +69,6 @@ export class DashboardTilesComponent implements OnInit, OnDestroy {
     this.isBrowser = isPlatformBrowser(this.platformId);
   }
 
-	ngAfterViewInit() {
-    if (!this.isBrowser) return; // Skip execution in SSR
-
-    this.subscription.add(
-      this.tasks$.subscribe((tasks) => {
-        const chartData = this.processTasksForChart(tasks);
-        this.renderChart(chartData.labels, chartData.data);
-      })
-    );
-  }
-
   private processTasksForChart(tasks: Task[]): {
     labels: string[];
     data: number[];
@@ -152,6 +141,17 @@ export class DashboardTilesComponent implements OnInit, OnDestroy {
         });
       }
     }
+  }
+
+	ngAfterViewInit() {
+    if (!this.isBrowser) return; // Skip execution in SSR
+
+    this.subscription.add(
+      this.tasks$.subscribe((tasks) => {
+        const chartData = this.processTasksForChart(tasks);
+        this.renderChart(chartData.labels, chartData.data);
+      })
+    );
   }
 
 	ngOnDestroy(): void {

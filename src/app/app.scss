@@ -15,3 +15,31 @@ mat-sidenav-content {
   padding: 1rem; /* Inner padding for additional spacing */
   background-color: #f9f9f9; /* Optional: Add a background color for contrast */
 }
+
+/* Custom Snackbar Styles */
+.success-snackbar {
+  background-color: #4caf50; /* Green */
+  color: white;
+
+  .mat-mdc-button.mat-mdc-snack-bar-action {
+    color: white;
+  }
+}
+
+.error-snackbar {
+  background-color: #f44336; /* Red */
+  color: white;
+
+  .mat-mdc-button.mat-mdc-snack-bar-action {
+    color: white;
+  }
+}
+
+.info-snackbar {
+  background-color: #2196f3; /* Blue */
+  color: white;
+
+  .mat-mdc-button.mat-mdc-snack-bar-action {
+    color: white;
+  }
+}

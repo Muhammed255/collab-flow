@@ -1,7 +1,10 @@
-export interface ApiResponseMessage {
+/**
+ * Standard API response structure from the backend
+ * All endpoints return: { message: string, status: boolean, data: T }
+ * The ResponseTransformInterceptor transforms controller responses to this format
+ */
+export interface ApiResponse<T> {
+  status: boolean;
   message: string;
-}
-
-export interface ApiResponse<T> extends ApiResponseMessage {
-  result: T;
+  data: T;
 }

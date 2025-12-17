@@ -10,11 +10,11 @@
   <mat-card-header>
     <mat-card-title>
       {{ project.name }}
-      @switch (project.status) { @case ('active') {
+      @switch (project.status) { @case (projectStatus.ACTIVE) {
       <mat-icon class="status-icon active">circle</mat-icon>
-      } @case ('completed') {
+      } @case (projectStatus.COMPLETED) {
       <mat-icon class="status-icon completed">check_circle</mat-icon>
-      } @case ('on-hold') {
+      } @case (projectStatus.ON_HOLD) {
       <mat-icon class="status-icon on-hold">pause_circle</mat-icon>
       } }
     </mat-card-title>

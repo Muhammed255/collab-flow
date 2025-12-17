@@ -1,0 +1,86 @@
+.project-card {
+  cursor: pointer;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  }
+}
+
+mat-card-header {
+  padding-bottom: 8px;
+}
+
+mat-card-title {
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+mat-card-subtitle {
+  font-size: 0.85rem;
+  color: #6c757d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+mat-card-content {
+  flex-grow: 1;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.project-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 0.8rem;
+  color: #495057;
+  margin-bottom: 12px;
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+.project-tags {
+  margin-bottom: 12px;
+}
+
+mat-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 16px 16px;
+
+  .status-chip, .risk-chip {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  .status-in-progress { background-color: #e0f7fa; color: #00796b; }
+  .status-completed { background-color: #e8f5e9; color: #2e7d32; }
+  .status-on-hold { background-color: #fffde7; color: #f9a825; }
+  .status-cancelled { background-color: #ffebee; color: #c62828; }
+  .status-planning { background-color: #e3f2fd; color: #1565c0; }
+
+  .risk-low { background-color: #e8f5e9; color: #2e7d32; }
+  .risk-medium { background-color: #fffde7; color: #f9a825; }
+  .risk-high { background-color: #ffecb3; color: #ff8f00; }
+  .risk-critical { background-color: #ffebee; color: #c62828; }
+}

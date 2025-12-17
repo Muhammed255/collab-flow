@@ -1,0 +1,62 @@
+.summary-widget-card {
+  height: 100%;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  padding: 8px;
+}
+
+.summary-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #f8f9fa;
+  padding: 16px;
+  border-radius: 8px;
+
+  mat-icon {
+    font-size: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .data {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .value {
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .label {
+    font-size: 0.8rem;
+    color: #6c757d;
+  }
+}
+
+.icon-total {
+  color: #17a2b8;
+}
+.icon-active {
+  color: #007bff;
+}
+.icon-completed {
+  color: #28a745;
+}
+.icon-pending {
+  color: #ffc107;
+}
+
+.empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 120px;
+  color: #6c757d;
+}
